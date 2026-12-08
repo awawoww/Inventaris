@@ -2,7 +2,7 @@
     $appSettings = \App\Models\PengaturanSistem::current();
 @endphp
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,22 +11,24 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="@yield('body-class', 'bg-[#f8f8f2] text-[#5a4336] min-h-screen')">
+<body class="@yield('body-class', 'bg-[#faf8f2] text-[#3e332a] min-h-screen')">
     @if (session('success'))
-        <div id="flash-toast" class="no-print fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-[10px] border border-[#d8dfca] bg-[#edf1e3] px-4 py-3 text-[13px] font-medium text-[#5e714a] shadow-sm">
-            <span>✓ {{ session('success') }}</span>
-            <button type="button" onclick="this.parentElement.remove()" class="text-[#5a4336] hover:opacity-70">✕</button>
+        <div id="flash-toast" class="no-print fixed bottom-5 right-5 z-50 flex max-w-sm items-start gap-3 rounded-xl border border-[#d7e2cf] bg-[#f0f6eb] px-4 py-3 text-[13px] text-[#4f6a4f] shadow-[0_8px_24px_rgba(62,51,42,0.08)]">
+            <span class="mt-0.5 inline-block size-1.5 shrink-0 rounded-full bg-[#6e8a64]"></span>
+            <span class="flex-1 leading-relaxed">{{ session('success') }}</span>
+            <button type="button" onclick="this.parentElement.remove()" class="shrink-0 text-[#6b655f] hover:text-[#3e332a]" aria-label="Tutup">&times;</button>
         </div>
     @endif
 
     @if (session('error'))
-        <div id="flash-toast" class="no-print fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-[10px] border border-[#e7cfc4] bg-[#f7e8e1] px-4 py-3 text-[13px] font-medium text-[#ae6254] shadow-sm">
-            <span>! {{ session('error') }}</span>
-            <button type="button" onclick="this.parentElement.remove()" class="text-[#5a4336] hover:opacity-70">✕</button>
+        <div id="flash-toast" class="no-print fixed bottom-5 right-5 z-50 flex max-w-sm items-start gap-3 rounded-xl border border-[#ecd7d2] bg-[#fbf1ee] px-4 py-3 text-[13px] text-[#a65446] shadow-[0_8px_24px_rgba(62,51,42,0.08)]">
+            <span class="mt-0.5 inline-block size-1.5 shrink-0 rounded-full bg-[#c96e5a]"></span>
+            <span class="flex-1 leading-relaxed">{{ session('error') }}</span>
+            <button type="button" onclick="this.parentElement.remove()" class="shrink-0 text-[#6b655f] hover:text-[#3e332a]" aria-label="Tutup">&times;</button>
         </div>
     @endif
 
@@ -36,11 +38,12 @@
         setTimeout(() => {
             const toast = document.getElementById('flash-toast');
             if (toast) {
-                toast.style.transition = 'opacity 0.3s ease';
+                toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
                 toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
+                toast.style.transform = 'translateY(6px)';
+                setTimeout(() => toast.remove(), 260);
             }
-        }, 4500);
+        }, 4200);
     </script>
     @stack('scripts')
 </body>

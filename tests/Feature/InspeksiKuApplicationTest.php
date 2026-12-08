@@ -10,20 +10,20 @@ use App\Models\LaporanKerusakan;
 use App\Models\PengaturanSistem;
 use App\Models\Ruangan;
 use App\Models\User;
-use Database\Seeders\SivensSeeder;
+use Database\Seeders\InspeksiKuSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-class SivensApplicationTest extends TestCase
+class InspeksiKuApplicationTest extends TestCase
 {
     use RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(SivensSeeder::class);
+        $this->seed(InspeksiKuSeeder::class);
     }
 
     public function test_beranda_renders_and_supports_search(): void
@@ -211,7 +211,7 @@ class SivensApplicationTest extends TestCase
         $this->actingAs($rina)->put('/admin/pengaturan', [
             'nama_sekolah' => 'SMKN 11 Bandung',
             'tahun_ajaran' => '2027 / 2028',
-            'nama_aplikasi' => 'Sivens — SMKN 11 Bandung',
+            'nama_aplikasi' => 'InspeksiKu — SMKN 11 Bandung',
             'notifikasi_privat' => '1',
         ])->assertRedirect(route('admin.pengaturan'));
 

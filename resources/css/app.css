@@ -6,21 +6,147 @@
 @source '../js/**/*.js';
 
 @theme {
-    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Lora', Georgia, Cambria, 'Times New Roman', Times, serif;
+    --font-serif: 'Fraunces', Georgia, Cambria, 'Times New Roman', Times, serif;
 }
 
 @layer base {
+    :root {
+        --paper: #faf8f2;
+        --paper-warm: #f3eee3;
+        --ink: #3e332a;
+        --ink-muted: #766d65;
+        --line: #e6e0d3;
+        --leaf: #5f7f5f;
+        --leaf-soft: #e8efe4;
+        --sun: #f2d98a;
+        --sun-soft: #fbf4d9;
+        --clay: #c96e5a;
+        --clay-soft: #f8ebe7;
+        --sky-soft: #edf2f0;
+    }
+
+    html { scroll-behavior: smooth; }
+
     body {
         font-family: var(--font-sans);
-        color: #5a4336;
-        background-color: #f8f8f2;
+        color: var(--ink);
+        background-color: var(--paper);
         -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
     }
 
     h1, h2, h3, .font-display {
         font-family: var(--font-serif);
+        font-optical-sizing: auto;
+    }
+
+    ::selection {
+        background: #efe3a8;
+        color: var(--ink);
+    }
+
+    a, button, input, select, textarea {
+        -webkit-tap-highlight-color: transparent;
+    }
+}
+
+@layer components {
+    .panel {
+        background: #fffdfa;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+    }
+
+    .panel-soft {
+        background: var(--paper-warm);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+    }
+
+    .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--ink);
+        color: #faf8f2;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        transition: transform 120ms ease, opacity 120ms ease;
+    }
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: transparent;
+        color: var(--ink);
+        padding: 11px 20px;
+        border-radius: 10px;
+        border: 1px solid #d6cfc0;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background-color 120ms ease;
+    }
+    .btn-secondary:hover { background: #fffdfa; }
+
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .chip-good { background: var(--leaf-soft); color: #4f6a4f; }
+    .chip-warn { background: #f9f1da; color: #8a6830; }
+    .chip-bad { background: var(--clay-soft); color: #a65446; }
+    .chip-neutral { background: #f3efe7; color: var(--ink-muted); }
+
+    .field-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+    }
+    .field-input {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid #ddd6c8;
+        background: #fffdfa;
+        padding: 12px 14px;
+        font-size: 14px;
+        color: var(--ink);
+        transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+    .field-input::placeholder { color: #9a9288; }
+    .field-input:focus {
+        outline: none;
+        border-color: #8fa07a;
+        box-shadow: 0 0 0 3px rgba(111, 140, 106, 0.12);
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-radius: 9px;
+        padding: 10px 12px;
+        font-size: 13px;
+        color: #5a5048;
+        transition: background-color 120ms ease, color 120ms ease;
+    }
+    .nav-link:hover { background: #f6f3eb; color: var(--ink); }
+    .nav-link-active {
+        background: #ecefe5;
+        color: var(--ink);
+        font-weight: 700;
     }
 }
 

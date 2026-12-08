@@ -1,30 +1,30 @@
 @extends('layouts.base')
 
-@section('title', 'Rekap Laporan Sarpras (PDF) — Sivens')
-@section('body-class', 'bg-white text-[#5a4336] min-h-screen')
+@section('title', 'Rekap Laporan Sarpras (PDF) — InspeksiKu')
+@section('body-class', 'bg-white text-[#3e332a] min-h-screen')
 
 @section('content')
 <div class="mx-auto max-w-4xl p-8">
-    <div class="no-print mb-6 flex items-center justify-between rounded-[10px] border border-[#e7e7dc] bg-[#f8f8f2] p-4">
-        <a href="{{ route('sarpras.dashboard') }}" class="text-[13px] font-bold text-[#5a4336] hover:underline">← Kembali ke Admin Sarpras</a>
-        <button type="button" onclick="window.print()" class="cursor-pointer rounded-[7px] bg-[#9ea378] px-4 py-2 text-[13px] font-bold text-[#5a4336]">
+    <div class="no-print mb-6 flex items-center justify-between rounded-[10px] border border-[#e6e0d3] bg-[#f6f4ee] p-4">
+        <a href="{{ route('sarpras.dashboard') }}" class="text-[13px] font-semibold text-[#3e332a] hover:underline">← Kembali ke Admin Sarpras</a>
+        <button type="button" onclick="window.print()" class="cursor-pointer rounded-[7px] bg-[#3e332a] px-4 py-2 text-[13px] font-semibold text-[#faf8f2]">
             Cetak / Simpan sebagai PDF
         </button>
     </div>
 
-    <header class="border-b border-[#e7e7dc] pb-5">
-        <p class="text-[11px] font-bold tracking-wider text-[#827c71]">SIVENS &nbsp;/&nbsp; REKAP INVENTARIS &amp; LAPORAN KERUSAKAN</p>
-        <h1 class="mt-1 font-['Lora'] text-[28px] text-[#5a4336]">{{ $settings->nama_sekolah }} · Tahun Ajaran {{ $settings->tahun_ajaran }}</h1>
-        <p class="mt-2 text-[13px] text-[#827c71]">
+    <header class="border-b border-[#e6e0d3] pb-5">
+        <p class="text-[11px] font-bold tracking-wider text-[#7a7168]">INSPEKSIKU &nbsp;/&nbsp; REKAP INVENTARIS &amp; LAPORAN KERUSAKAN</p>
+        <h1 class="mt-1 font-display text-[28px] text-[#3e332a]">{{ $settings->nama_sekolah }} · Tahun Ajaran {{ $settings->tahun_ajaran }}</h1>
+        <p class="mt-2 text-[13px] text-[#7a7168]">
             {{ $laporans->count() }} laporan tercatat &nbsp;•&nbsp; {{ $totalAset }} unit aset &nbsp;•&nbsp; {{ $totalRuangan }} ruangan &nbsp;•&nbsp; Dicetak oleh {{ $generatedBy }} ({{ now()->format('d M Y H.i') }})
         </p>
     </header>
 
     <section class="mt-6">
-        <h2 class="mb-3 font-['Lora'] text-[18px] text-[#5a4336]">Daftar Laporan Kerusakan</h2>
+        <h2 class="mb-3 font-display text-[18px] text-[#3e332a]">Daftar Laporan Kerusakan</h2>
         <table class="w-full border-collapse text-left text-[12px]">
             <thead>
-                <tr class="border-b border-[#e7e7dc] bg-[#f8f8f2] text-[#827c71]">
+                <tr class="border-b border-[#e6e0d3] bg-[#f6f4ee] text-[#7a7168]">
                     <th class="p-2.5">Kode</th>
                     <th class="p-2.5">Fasilitas</th>
                     <th class="p-2.5">Ruangan</th>
@@ -37,7 +37,7 @@
                 @foreach ($laporans as $lap)
                     <tr class="border-b border-[#f0efe8]">
                         <td class="p-2.5 font-medium">{{ $lap->kode_laporan }}</td>
-                        <td class="p-2.5">{{ $lap->asset?->nama_asset ?? $lap->judul_laporan }}</td>
+                        <td class="p-2.5">{{ $lap->asset?->nama_asset  $lap->judul_laporan }}</td>
                         <td class="p-2.5">{{ $lap->ruangan?->nama_ruangan }}</td>
                         <td class="p-2.5">{{ $lap->user?->name }}</td>
                         <td class="p-2.5">{{ $lap->tingkatLabel() }}</td>
@@ -49,10 +49,10 @@
     </section>
 
     <section class="mt-8">
-        <h2 class="mb-3 font-['Lora'] text-[18px] text-[#5a4336]">Ringkasan Inventaris Aset</h2>
+        <h2 class="mb-3 font-display text-[18px] text-[#3e332a]">Ringkasan Inventaris Aset</h2>
         <table class="w-full border-collapse text-left text-[12px]">
             <thead>
-                <tr class="border-b border-[#e7e7dc] bg-[#f8f8f2] text-[#827c71]">
+                <tr class="border-b border-[#e6e0d3] bg-[#f6f4ee] text-[#7a7168]">
                     <th class="p-2.5">Kode Aset</th>
                     <th class="p-2.5">Nama Aset</th>
                     <th class="p-2.5">Ruangan</th>
