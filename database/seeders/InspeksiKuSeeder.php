@@ -19,7 +19,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
-class SivensSeeder extends Seeder
+class InspeksiKuSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -29,7 +29,7 @@ class SivensSeeder extends Seeder
         PengaturanSistem::create([
             'nama_sekolah' => 'SMKN 11 Bandung',
             'tahun_ajaran' => '2026 / 2027',
-            'nama_aplikasi' => 'Sivens — Sistem Inventaris Sekolah',
+            'nama_aplikasi' => 'InspeksiKu — Sistem Inventaris Sekolah',
             'notifikasi_privat' => true,
         ]);
 

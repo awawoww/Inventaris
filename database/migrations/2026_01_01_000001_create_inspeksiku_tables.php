@@ -137,7 +137,7 @@ return new class extends Migration
             $table->id();
             $table->string('nama_sekolah')->default('SMKN 11 Bandung');
             $table->string('tahun_ajaran')->default('2026 / 2027');
-            $table->string('nama_aplikasi')->default('Sivens — Sistem Inventaris Sekolah');
+            $table->string('nama_aplikasi')->default('InspeksiKu — Sistem Inventaris Sekolah');
             $table->boolean('notifikasi_privat')->default(true);
             $table->timestamps();
         });

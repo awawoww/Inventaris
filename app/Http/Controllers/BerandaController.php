@@ -39,6 +39,10 @@ class BerandaController extends Controller
             'query' => $query,
             'searchRooms' => $searchRooms,
             'searchAssets' => $searchAssets,
+            'stats' => [
+                'total_ruangan' => Ruangan::count(),
+                'total_aset' => Asset::count(),
+            ],
         ]);
     }
 }

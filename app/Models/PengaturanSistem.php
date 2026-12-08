@@ -30,14 +30,14 @@ class PengaturanSistem extends Model
             return static::first() ?? new static([
                 'nama_sekolah' => 'SMKN 11 Bandung',
                 'tahun_ajaran' => '2026 / 2027',
-                'nama_aplikasi' => 'Sivens — Sistem Inventaris Sekolah',
+                'nama_aplikasi' => 'InspeksiKu — Sistem Inventaris Sekolah',
                 'notifikasi_privat' => true,
             ]);
         } catch (\Throwable) {
             return new static([
                 'nama_sekolah' => 'SMKN 11 Bandung',
                 'tahun_ajaran' => '2026 / 2027',
-                'nama_aplikasi' => 'Sivens — Sistem Inventaris Sekolah',
+                'nama_aplikasi' => 'InspeksiKu — Sistem Inventaris Sekolah',
                 'notifikasi_privat' => true,
             ]);
         }

@@ -164,7 +164,7 @@ class AdminSistemController extends Controller
     public function resetPassword(Request $request, User $user): RedirectResponse
     {
         $user->update([
-            'password' => Hash::make('sivens2026'),
+            'password' => Hash::make('inspeksiku2026'),
         ]);
 
         AktivitasLog::create([
@@ -174,7 +174,7 @@ class AdminSistemController extends Controller
 
         return redirect()
             ->route('admin.pengguna', ['user_id' => $user->id])
-            ->with('success', 'Kata sandi '.$user->name.' direset ke: sivens2026');
+            ->with('success', 'Kata sandi '.$user->name.' direset ke: inspeksiku2026');
     }
 
     public function destroyUser(Request $request, User $user): RedirectResponse

@@ -1,253 +1,270 @@
 @extends('layouts.base')
 
-@section('title', 'Sivens — Sistem Inventaris & Pelaporan Kerusakan Sarpras Sekolah')
-@section('body-class', 'bg-[#f9f8f4] text-[#5a4336] min-h-screen')
+@section('title', 'InspeksiKu - catatan fasilitas sekolah')
+@section('body-class', 'bg-[#faf8f2] text-[#3e332a] min-h-screen')
 
 @section('content')
-<div class="flex min-h-screen w-full flex-col bg-[#f9f8f4]">
-    {{-- Topbar --}}
-    <header class="w-full bg-white">
-        <div class="mx-auto flex max-w-[1440px] items-center gap-[20px] px-6 py-[22px] lg:gap-[34px] lg:px-[80px] lg:py-[25px]">
-            <a href="{{ route('beranda') }}" class="flex min-w-0 flex-1 items-center gap-[12px]">
-                <img src="{{ asset('images/sivens/icon-box.svg') }}" alt="Sivens" class="size-[30px] shrink-0">
-                <span class="font-['Lora'] text-[26px] font-semibold leading-[1.45] text-[#5a4336] lg:text-[30px]">Sivens</span>
-                <span class="hidden text-[13px] leading-[1.45] text-[#8b8278] sm:inline">Sistem Inventaris Sekolah</span>
+<div class="min-h-screen bg-[#faf8f2]">
+    <header class="relative z-20 border-b border-[#e6e0d3]/80 bg-[#faf8f2]/95 backdrop-blur-sm">
+        <div class="mx-auto flex max-w-[1180px] items-center gap-4 px-5 py-4 sm:px-8">
+            <a href="{{ route('beranda') }}" class="flex items-center gap-3">
+                <span class="flex size-9 items-center justify-center rounded-[10px] bg-[#5f7f5f] text-[15px] font-bold text-[#f7f6f1]">S</span>
+                <div class="flex flex-col leading-none">
+                    <span class="font-display text-[24px] font-semibold tracking-[-0.01em] text-[#3e332a]">InspeksiKu</span>
+                    <span class="mt-1 hidden text-[11px] text-[#7a7168] sm:block">catatan fasilitas {{ $settings->nama_sekolah }}</span>
+                </div>
             </a>
 
-            <nav class="hidden items-center gap-[28px] text-[14px] text-[#5a4336] md:flex" aria-label="Menu beranda">
-                <a href="{{ route('beranda') }}" class="font-bold leading-[1.45]">Beranda</a>
-                <a href="#fitur" class="font-normal leading-[1.45] hover:opacity-75">Fitur</a>
-                <a href="#cara-kerja" class="font-normal leading-[1.45] hover:opacity-75">Cara kerja</a>
+            <nav class="ml-auto hidden items-center gap-7 text-[14px] text-[#5a5048] md:flex" aria-label="Menu utama">
+                <a href="#fitur" class="hover:text-[#3e332a]">Yang bisa dilakukan</a>
+                <a href="#cara-kerja" class="hover:text-[#3e332a]">Alurnya</a>
+                <a href="{{ route('beranda') }}" class="text-[#3e332a]">Beranda</a>
             </nav>
 
-            <button type="button" onclick="toggleBerandaSearch()" class="cursor-pointer rounded p-1 hover:bg-[#f8f8f2]" aria-label="Cari ruangan atau aset">
-                <img src="{{ asset('images/sivens/icon-search.svg') }}" alt="Cari" class="size-[22px]">
-            </button>
-
-            <button type="button" onclick="toggleBerandaMenu()" class="cursor-pointer rounded p-1 hover:bg-[#f8f8f2]" aria-label="Menu peran">
-                <img src="{{ asset('images/sivens/icon-menu.svg') }}" alt="Menu" class="size-[22px]">
-            </button>
+            <div class="ml-auto flex items-center gap-2 md:ml-6">
+                <button type="button" onclick="toggleBerandaSearch()" class="inline-flex size-10 items-center justify-center rounded-full border border-[#ddd6c8] bg-[#fffdfa] text-[#5a5048] hover:bg-[#f3eee3]" aria-label="Cari ruangan atau aset">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                </button>
+                <button type="button" onclick="toggleBerandaMenu()" class="inline-flex size-10 items-center justify-center rounded-full border border-[#ddd6c8] bg-[#fffdfa] text-[#5a5048] hover:bg-[#f3eee3] md:hidden" aria-label="Menu">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+                @auth
+                    <a href="{{ route(auth()->user()->dashboardRouteName()) }}" class="hidden rounded-full bg-[#3e332a] px-5 py-2.5 text-[13px] font-semibold text-[#faf8f2] hover:opacity-90 sm:inline-flex">Buka ruang kerja</a>
+                @else
+                    <a href="{{ route('login') }}" class="hidden rounded-full bg-[#3e332a] px-5 py-2.5 text-[13px] font-semibold text-[#faf8f2] hover:opacity-90 sm:inline-flex">Masuk</a>
+                @endauth
+            </div>
         </div>
 
-        {{-- Search Bar Dropdown --}}
-        <div id="beranda-search-bar" class="{{ $query !== '' ? '' : 'hidden' }} border-t border-[#e7e7dc] bg-[#fafaf5] px-6 py-4 lg:px-[80px]">
-            <form method="GET" action="{{ route('beranda') }}" class="mx-auto flex max-w-[1280px] flex-col gap-3 sm:flex-row sm:items-center">
-                <input
-                    type="search"
-                    name="q"
-                    value="{{ $query }}"
-                    placeholder="Cari nama ruangan (mis. XI IPA 1, Lab IPA) atau aset (mis. Proyektor, Lampu)..."
-                    class="flex-1 rounded-[8px] border border-[#e7e7dc] bg-white px-4 py-2.5 text-[13px] text-[#5a4336] placeholder:text-[#8b8278] focus:border-[#9ea378] focus:outline-none"
-                >
-                <div class="flex gap-2">
-                    <button type="submit" class="rounded-[8px] bg-[#9ea378] px-5 py-2.5 text-[13px] font-bold text-[#5a4336] hover:opacity-90">Cari</button>
-                    @if ($query !== '')
-                        <a href="{{ route('beranda') }}" class="rounded-[8px] border border-[#e7e7dc] bg-white px-4 py-2.5 text-[13px] font-medium text-[#5a4336]">Reset</a>
-                    @endif
-                </div>
-            </form>
+        <div id="beranda-search-bar" class="{{ $query !== '' ? '' : 'hidden' }} border-t border-[#e6e0d3] bg-[#fffdfa]">
+            <div class="mx-auto max-w-[1180px] px-5 py-5 sm:px-8">
+                <form method="GET" action="{{ route('beranda') }}" class="flex flex-col gap-3 sm:flex-row">
+                    <label class="flex-1">
+                        <span class="sr-only">Cari ruangan atau aset</span>
+                        <input type="search" name="q" value="{{ $query }}" placeholder="Coba cari: Lab IPA, proyektor, XI IPA 1..." class="field-input">
+                    </label>
+                    <div class="flex gap-2">
+                        <button type="submit" class="btn-primary justify-center">Cari</button>
+                        @if ($query !== '')
+                            <a href="{{ route('beranda') }}" class="btn-secondary">Bersihkan</a>
+                        @endif
+                    </div>
+                </form>
 
-            @if ($query !== '')
-                <div class="mx-auto mt-4 grid max-w-[1280px] gap-4 md:grid-cols-2">
-                    <div class="rounded-[10px] border border-[#e7e7dc] bg-white p-4">
-                        <p class="mb-2 text-[12px] font-bold text-[#5a4336]">Ruangan ditemukan ({{ $searchRooms->count() }})</p>
-                        @forelse ($searchRooms as $room)
-                            <div class="flex items-center justify-between border-b border-[#f8f8f2] py-2 text-[13px] last:border-0">
-                                <span>{{ $room->kode_ruangan }} · {{ $room->nama_ruangan }} ({{ $room->gedung?->nama_gedung }})</span>
-                                <span class="rounded-[5px] px-2 py-0.5 text-[11px] font-medium {{ $room->kondisi_ruangan === 'baik' ? 'bg-[#edf1e3] text-[#5e714a]' : ($room->kondisi_ruangan === 'perbaikan' ? 'bg-[#f6edd7] text-[#a37c3d]' : 'bg-[#f7e8e1] text-[#ae6254]') }}">
-                                    {{ $room->kondisiLabel() }}
-                                </span>
+                @if ($query !== '')
+                    <div class="mt-5 grid gap-4 md:grid-cols-2">
+                        <div class="panel p-5">
+                            <div class="mb-3 flex items-baseline justify-between gap-3">
+                                <p class="text-[13px] font-semibold text-[#3e332a]">Ruangan</p>
+                                <span class="text-[12px] text-[#7a7168]">{{ $searchRooms->count() }} hasil</span>
                             </div>
-                        @empty
-                            <p class="text-[12px] text-[#8b8278]">Tidak ada ruangan yang cocok.</p>
-                        @endforelse
-                    </div>
-                    <div class="rounded-[10px] border border-[#e7e7dc] bg-white p-4">
-                        <p class="mb-2 text-[12px] font-bold text-[#5a4336]">Aset ditemukan ({{ $searchAssets->count() }})</p>
-                        @forelse ($searchAssets as $asset)
-                            <div class="flex items-center justify-between border-b border-[#f8f8f2] py-2 text-[13px] last:border-0">
-                                <span>{{ $asset->nama_asset }} ({{ $asset->kode_asset }}) · {{ $asset->ruangan?->nama_ruangan }}</span>
-                                <span class="text-[11px] text-[#827c71]">{{ $asset->kondisiLabel() }}</span>
+                            @forelse ($searchRooms as $room)
+                                <div class="flex items-center justify-between gap-3 border-b border-[#efe9de] py-2.5 text-[13px] last:border-0 last:pb-0">
+                                    <span class="text-[#3e332a]"><span class="text-[#7a7168]">{{ $room->kode_ruangan }}</span> · {{ $room->nama_ruangan }}</span>
+                                    <span class="chip {{ $room->kondisi_ruangan === 'baik' ? 'chip-good' : ($room->kondisi_ruangan === 'perbaikan' ? 'chip-warn' : 'chip-bad') }}">{{ $room->kondisiLabel() }}</span>
+                                </div>
+                            @empty
+                                <p class="text-[13px] text-[#7a7168]">Tidak ada ruangan yang cocok.</p>
+                            @endforelse
+                        </div>
+                        <div class="panel p-5">
+                            <div class="mb-3 flex items-baseline justify-between gap-3">
+                                <p class="text-[13px] font-semibold text-[#3e332a]">Aset</p>
+                                <span class="text-[12px] text-[#7a7168]">{{ $searchAssets->count() }} hasil</span>
                             </div>
-                        @empty
-                            <p class="text-[12px] text-[#8b8278]">Tidak ada aset yang cocok.</p>
-                        @endforelse
+                            @forelse ($searchAssets as $asset)
+                                <div class="flex items-center justify-between gap-3 border-b border-[#efe9de] py-2.5 text-[13px] last:border-0 last:pb-0">
+                                    <span class="text-[#3e332a]">{{ $asset->nama_asset }} <span class="text-[#7a7168]">· {{ $asset->ruangan?->nama_ruangan }}</span></span>
+                                    <span class="text-[12px] text-[#7a7168]">{{ $asset->kondisiLabel() }}</span>
+                                </div>
+                            @empty
+                                <p class="text-[13px] text-[#7a7168]">Tidak ada aset yang cocok.</p>
+                            @endforelse
+                        </div>
                     </div>
-                </div>
-            @endif
+                @endif
+            </div>
         </div>
 
-        {{-- Quick Role Menu Drawer --}}
-        <div id="beranda-role-menu" class="hidden border-t border-[#e7e7dc] bg-white px-6 py-4 lg:px-[80px]">
-            <div class="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3">
-                <div class="flex gap-4 text-[13px] md:hidden">
-                    <a href="{{ route('beranda') }}" class="font-bold">Beranda</a>
-                    <a href="#fitur">Fitur</a>
-                    <a href="#cara-kerja">Cara kerja</a>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-[12px] text-[#8b8278]">Akses cepat ruang kerja:</span>
-                    @auth
-                        <a href="{{ route(auth()->user()->dashboardRouteName()) }}" class="rounded-[7px] bg-[#9ea378] px-3 py-1.5 text-[12px] font-bold text-[#5a4336]">
-                            Buka Dashboard ({{ auth()->user()->name }}) →
-                        </a>
-                    @else
-                        <a href="{{ route('login') }}" class="rounded-[7px] bg-[#9ea378] px-3 py-1.5 text-[12px] font-bold text-[#5a4336]">Masuk ke Sivens →</a>
-                    @endauth
-                </div>
+        <div id="beranda-role-menu" class="hidden border-t border-[#e6e0d3] bg-[#fffdfa] md:hidden">
+            <div class="mx-auto flex max-w-[1180px] flex-col gap-4 px-5 py-4 sm:px-8">
+                <nav class="flex flex-col gap-2 text-[14px] text-[#5a5048]">
+                    <a href="#fitur" class="py-1">Yang bisa dilakukan</a>
+                    <a href="#cara-kerja" class="py-1">Alurnya</a>
+                </nav>
+                @auth
+                    <a href="{{ route(auth()->user()->dashboardRouteName()) }}" class="btn-primary w-fit">Buka ruang kerja</a>
+                @else
+                    <a href="{{ route('login') }}" class="btn-primary w-fit">Masuk ke InspeksiKu</a>
+                @endauth
             </div>
         </div>
     </header>
 
-    {{-- Hero Section --}}
-    <section class="w-full bg-[#f5f0ce]">
-        <div class="mx-auto flex max-w-[1440px] flex-col items-center gap-[36px] px-6 py-12 lg:flex-row lg:gap-[54px] lg:px-[80px] lg:py-[66px]">
-            <div class="flex w-full flex-col items-start gap-[22px] lg:w-[630px] lg:shrink-0">
-                <h1 class="font-['Lora'] text-[36px] font-normal leading-[1.19] text-[#5a4336] sm:text-[42px] lg:text-[48px]">
-                    Kelola Aset &amp; Laporkan Kerusakan Fasilitas Sekolah Lebih Cepat.
-                </h1>
-                <p class="text-[16px] font-normal leading-[1.45] text-[#5a4336]">
-                    Satu ruang untuk mendata fasilitas, menemukan aset, dan melaporkan kerusakan. Bersama, ciptakan sekolah yang nyaman untuk semua.
-                </p>
-                <a href="{{ auth()->check() ? route(auth()->user()->dashboardRouteName()) : route('login') }}" class="inline-flex items-center gap-[12px] rounded-[8px] bg-[#9ea378] p-[14px] transition hover:opacity-90">
-                    <span class="text-[14px] font-bold leading-[1.45] text-[#5a4336]">Mulai Sekarang</span>
-                    <img src="{{ asset('images/sivens/icon-arrow.svg') }}" alt="" class="size-[18px]">
-                </a>
-            </div>
-            <div class="h-[300px] w-full flex-1 overflow-hidden rounded-[18px] sm:h-[380px] lg:h-[430px]">
-                <img src="{{ asset('images/sivens/foto-arsip-sekolah.png') }}" alt="Arsip dan inventaris sekolah {{ $settings->nama_sekolah }}" class="size-full object-cover">
-            </div>
-        </div>
-    </section>
-
-    {{-- Fitur Utama --}}
-    <section id="fitur" class="w-full bg-white">
-        <div class="mx-auto flex max-w-[1440px] flex-col gap-[24px] px-6 pb-[48px] pt-[55px] lg:px-[80px]">
-            <div class="flex flex-col justify-between gap-2 md:flex-row md:items-center md:gap-[20px]">
-                <h2 class="font-['Lora'] text-[26px] font-normal leading-[1.45] text-[#5a4336] lg:text-[28px]">
-                    Sekolah terawat, belajar lebih nyaman.
-                </h2>
-                <p class="text-[13px] font-normal leading-[1.45] text-[#8b8278]">
-                    Semua kebutuhan sarpras, dalam satu tempat.
-                </p>
-            </div>
-
-            <div class="grid gap-[20px] md:grid-cols-3">
-                <div class="flex flex-col items-start gap-[14px] rounded-[12px] bg-[#fafaf5] p-[24px]">
-                    <img src="{{ asset('images/sivens/icon-map.svg') }}" alt="" class="size-[28px]">
-                    <h3 class="font-['DM_Sans'] text-[19px] font-medium leading-[1.45] text-[#5a4336]">Temukan fasilitas</h3>
-                    <p class="text-[14px] font-normal leading-[1.45] text-[#8b8278]">
-                        Jelajahi denah sekolah dan lihat kondisi setiap ruangan secara langsung.
+    <main>
+        {{-- Hero --}}
+        <section class="mx-auto max-w-[1180px] px-5 pb-10 pt-10 sm:px-8 sm:pt-14 lg:pb-16 lg:pt-16">
+            <div class="grid items-end gap-10 lg:grid-cols-12 lg:gap-12">
+                <div class="lg:col-span-7">
+                    <p class="mb-5 inline-flex items-center gap-2 text-[13px] font-medium text-[#6a7a63]">
+                        <span class="inline-block size-2 rounded-full bg-[#7d9a72]"></span>
+                        Urusan sarpras, jadi lebih ringan
                     </p>
-                </div>
-
-                <div class="flex flex-col items-start gap-[14px] rounded-[12px] bg-[#fafaf5] p-[24px]">
-                    <img src="{{ asset('images/sivens/icon-box-card.svg') }}" alt="" class="size-[28px]">
-                    <h3 class="font-['DM_Sans'] text-[19px] font-medium leading-[1.45] text-[#5a4336]">Inventaris lebih rapi</h3>
-                    <p class="text-[14px] font-normal leading-[1.45] text-[#8b8278]">
-                        Data aset terpusat, lengkap dengan lokasi, kategori, dan kondisinya.
+                    <h1 class="font-display text-[42px] leading-[1.08] tracking-[-0.02em] text-[#3e332a] sm:text-[54px] lg:text-[64px]">
+                        Kalau ada yang rusak,
+                        <span class="relative inline-block text-[#5f7f5f]">sekolah jadi tahu.
+                            <svg class="absolute -bottom-1 left-0 w-full" height="10" viewBox="0 0 240 10" fill="none" aria-hidden="true"><path d="M2 7C40 3 80 2 120 4C160 6 200 8 238 5" stroke="#dce6c8" stroke-width="4" stroke-linecap="round"/></svg>
+                        </span>
+                    </h1>
+                    <p class="mt-6 max-w-[560px] text-[17px] leading-[1.75] text-[#6b655f]">
+                        InspeksiKu merapikan catatan inventaris, denah ruangan, sampai laporan kerusakan. Jadi siswa, guru, dan petugas sarpras bisa saling bantu tanpa saling kejar kabar.
                     </p>
-                </div>
+                    <div class="mt-8 flex flex-wrap items-center gap-3">
+                        <a href="{{ auth()->check() ? route(auth()->user()->dashboardRouteName()) : route('login') }}" class="btn-primary">
+                            {{ auth()->check() ? 'Lanjut ke ruang kerja' : 'Coba masuk' }}
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </a>
+                        <a href="#cara-kerja" class="btn-secondary">Lihat alurnya</a>
+                    </div>
 
-                <div class="flex flex-col items-start gap-[14px] rounded-[12px] bg-[#fafaf5] p-[24px]">
-                    <img src="{{ asset('images/sivens/icon-check.svg') }}" alt="" class="size-[28px]">
-                    <h3 class="font-['DM_Sans'] text-[19px] font-medium leading-[1.45] text-[#5a4336]">Laporan terlacak</h3>
-                    <p class="text-[14px] font-normal leading-[1.45] text-[#8b8278]">
-                        Laporkan kendala dan ikuti perkembangannya, dari masuk hingga selesai.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- Alur Pelaporan --}}
-    <section id="cara-kerja" class="w-full bg-[#f9f8f4]">
-        <div class="mx-auto flex max-w-[1440px] flex-col gap-[24px] px-6 py-[40px] lg:px-[80px]">
-            <h2 class="font-['Lora'] text-[26px] font-normal leading-[1.45] text-[#5a4336] lg:text-[28px]">
-                Tiga langkah kecil. Dampak besar.
-            </h2>
-
-            <div class="grid gap-[24px] md:grid-cols-3 md:gap-[35px]">
-                <div class="flex items-start gap-[16px]">
-                    <span class="font-['Lora'] text-[25px] leading-[1.45] text-[#9ea378]">01</span>
-                    <div class="flex flex-col gap-[5px]">
-                        <p class="text-[15px] font-bold leading-[1.45] text-[#5a4336]">Pilih ruangan &amp; aset</p>
-                        <p class="text-[13px] leading-[1.45] text-[#8b8278]">Temukan fasilitas yang perlu ditangani.</p>
+                    <div class="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-[13px] text-[#766d65]">
+                        <span class="flex items-center gap-2"><span class="size-1.5 rounded-full bg-[#9db18a]"></span>{{ $stats['total_ruangan'] ?? '24' }} ruangan tercatat</span>
+                        <span class="flex items-center gap-2"><span class="size-1.5 rounded-full bg-[#e3c96a]"></span>{{ $stats['total_aset'] ?? '120+' }} aset dipantau</span>
+                        <span class="flex items-center gap-2"><span class="size-1.5 rounded-full bg-[#d89a8b]"></span>laporan bisa dipantau</span>
                     </div>
                 </div>
 
-                <div class="flex items-start gap-[16px]">
-                    <span class="font-['Lora'] text-[25px] leading-[1.45] text-[#9ea378]">02</span>
-                    <div class="flex flex-col gap-[5px]">
-                        <p class="text-[15px] font-bold leading-[1.45] text-[#5a4336]">Ceritakan kendalanya</p>
-                        <p class="text-[13px] leading-[1.45] text-[#8b8278]">Tulis deskripsi dan lampirkan foto.</p>
+                <div class="lg:col-span-5">
+                    <div class="relative">
+                        <div class="absolute -left-3 -top-3 size-20 rounded-full bg-[#f2e6a8]/70"></div>
+                        <div class="absolute -bottom-4 -right-2 size-28 rounded-[28px] bg-[#dfe8d8]/80"></div>
+                        <figure class="relative overflow-hidden rounded-[22px] border border-[#ddd6c8] bg-[#efe9de] shadow-[0_18px_50px_rgba(62,51,42,0.08)]">
+                            <img src="{{ asset('images/inspeksiku/foto-arsip-sekolah.png') }}" alt="Sudut ruang arsip dan inventaris di {{ $settings->nama_sekolah }}" class="h-[340px] w-full object-cover sm:h-[420px] lg:h-[480px]">
+                            <figcaption class="flex items-end justify-between gap-4 border-t border-[#ddd6c8] bg-[#fffdfa]/95 px-5 py-4">
+                                <div>
+                                    <p class="text-[12px] text-[#7a7168]">Yang lagi dirapikan hari ini</p>
+                                    <p class="mt-1 text-[14px] font-medium text-[#3e332a]">Inventaris, ruang kelas, dan laporan masuk</p>
+                                </div>
+                                <span class="shrink-0 rounded-full bg-[#eef3ea] px-3 py-1 text-[11px] font-semibold text-[#5f7f5f]">{{ $settings->nama_sekolah }}</span>
+                            </figcaption>
+                        </figure>
                     </div>
                 </div>
+            </div>
+        </section>
 
-                <div class="flex items-start gap-[16px]">
-                    <span class="font-['Lora'] text-[25px] leading-[1.45] text-[#9ea378]">03</span>
-                    <div class="flex flex-col gap-[5px]">
-                        <p class="text-[15px] font-bold leading-[1.45] text-[#5a4336]">Pantau perbaikannya</p>
-                        <p class="text-[13px] leading-[1.45] text-[#8b8278]">Terima pembaruan status secara privat.</p>
+        {{-- Feature strip --}}
+        <section id="fitur" class="border-y border-[#e6e0d3] bg-[#fffdfa]">
+            <div class="mx-auto max-w-[1180px] px-5 py-14 sm:px-8 sm:py-16">
+                <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
+                    <div class="lg:col-span-4">
+                        <p class="text-[13px] font-semibold tracking-[0.02em] text-[#7a7168]">Yang bisa dilakukan di sini</p>
+                        <h2 class="mt-3 font-display text-[34px] leading-[1.15] tracking-[-0.01em] text-[#3e332a] sm:text-[40px]">Bukan sekadar daftar barang.</h2>
+                        <p class="mt-4 max-w-[320px] text-[15px] leading-[1.8] text-[#6b655f]">Ini tempat semua orang sekolah ikut menjaga fasilitas, masing-masing dengan perannya.</p>
+                    </div>
+                    <div class="grid gap-8 sm:grid-cols-3 lg:col-span-8">
+                        <div class="flex flex-col">
+                            <div class="mb-4 flex size-11 items-center justify-center rounded-full bg-[#f3eee3] text-[#6a7a63]">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
+                            </div>
+                            <h3 class="text-[17px] font-semibold text-[#3e332a]">Lihat denah & kondisi ruang</h3>
+                            <p class="mt-2 text-[14px] leading-[1.75] text-[#6b655f]">Pilih gedung, klik ruangannya, langsung kelihatan aset dan kondisinya.</p>
+                        </div>
+                        <div class="flex flex-col">
+                            <div class="mb-4 flex size-11 items-center justify-center rounded-full bg-[#eef3ea] text-[#5f7f5f]">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1"/><path d="M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2"/><path d="M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/><path d="m9 14 2 2 4-5"/></svg>
+                            </div>
+                            <h3 class="text-[17px] font-semibold text-[#3e332a]">Lapor kerusakan tanpa ribet</h3>
+                            <p class="mt-2 text-[14px] leading-[1.75] text-[#6b655f]">Pilih aset, tulis keluhannya, lampirkan foto. Selesai dalam beberapa langkah.</p>
+                        </div>
+                        <div class="flex flex-col">
+                            <div class="mb-4 flex size-11 items-center justify-center rounded-full bg-[#fbf4d9] text-[#8a6830]">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="8"/></svg>
+                            </div>
+                            <h3 class="text-[17px] font-semibold text-[#3e332a]">Pantau sampai beres</h3>
+                            <p class="mt-2 text-[14px] leading-[1.75] text-[#6b655f]">Status laporan diperbarui secara privat, jadi pelapor tahu kapan sudah ditangani.</p>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
-
-    {{-- Akses Peran --}}
-    <section class="w-full bg-[#f5f0ce]">
-        <div class="mx-auto flex max-w-[1440px] flex-col justify-between gap-6 px-6 py-[34px] lg:flex-row lg:items-center lg:px-[80px]">
-            <div class="flex flex-col gap-[5px]">
-                <h2 class="font-['Lora'] text-[23px] font-normal leading-[1.45] text-[#5a4336]">
-                    Satu sekolah, kolaborasi semua peran.
-                </h2>
-                <p class="text-[13px] leading-[1.45] text-[#8b8278]">Masuk ke ruang kerja Anda.</p>
+        </section>
+        {{-- Cara kerja --}}
+        <section id="cara-kerja" class="mx-auto max-w-[1180px] px-5 py-14 sm:px-8 sm:py-16">
+            <div class="max-w-[520px]">
+                <p class="text-[13px] font-semibold tracking-[0.02em] text-[#7a7168]">Alurnya sederhana</p>
+                <h2 class="mt-3 font-display text-[34px] leading-[1.15] tracking-[-0.01em] text-[#3e332a] sm:text-[40px]">Dari lihat, lapor, sampai beres.</h2>
             </div>
 
-            <div class="flex flex-wrap items-center gap-[16px]">
-                <form method="POST" action="{{ route('login.quick') }}">
-                    @csrf
-                    <input type="hidden" name="username" value="nadia">
-                    <button type="submit" class="inline-flex cursor-pointer items-center gap-[12px] rounded-[8px] bg-[#9ea378] p-[14px] text-[14px] font-bold leading-[1.45] text-[#5a4336] transition hover:opacity-90">
-                        <span>Siswa / Guru</span>
-                        <img src="{{ asset('images/sivens/icon-arrow.svg') }}" alt="" class="size-[18px]">
-                    </button>
-                </form>
-
-                <form method="POST" action="{{ route('login.quick') }}">
-                    @csrf
-                    <input type="hidden" name="username" value="budi">
-                    <button type="submit" class="inline-flex cursor-pointer items-center gap-[12px] rounded-[8px] bg-white p-[14px] text-[14px] font-bold leading-[1.45] text-[#5a4336] transition hover:bg-[#fafaf5]">
-                        <span>Sarpras</span>
-                        <img src="{{ asset('images/sivens/icon-arrow.svg') }}" alt="" class="size-[18px]">
-                    </button>
-                </form>
-
-                <form method="POST" action="{{ route('login.quick') }}">
-                    @csrf
-                    <input type="hidden" name="username" value="rina">
-                    <button type="submit" class="inline-flex cursor-pointer items-center gap-[12px] rounded-[8px] bg-white p-[14px] text-[14px] font-bold leading-[1.45] text-[#5a4336] transition hover:bg-[#fafaf5]">
-                        <span>Admin Sistem</span>
-                        <img src="{{ asset('images/sivens/icon-arrow.svg') }}" alt="" class="size-[18px]">
-                    </button>
-                </form>
+            <div class="mt-10 grid gap-0 border-t border-[#e0d9cb] md:grid-cols-3">
+                <div class="border-b border-[#e0d9cb] py-7 md:border-b-0 md:border-r md:pr-8">
+                    <p class="font-display text-[28px] text-[#b9c7a8]">1</p>
+                    <h3 class="mt-3 text-[16px] font-semibold text-[#3e332a]">Temukan ruang atau asetnya</h3>
+                    <p class="mt-2 max-w-[280px] text-[14px] leading-[1.75] text-[#6b655f]">Buka denah, pilih gedung, lalu cari barang yang bermasalah.</p>
+                </div>
+                <div class="border-b border-[#e0d9cb] py-7 md:border-b-0 md:border-r md:px-8">
+                    <p class="font-display text-[28px] text-[#d8c98a]">2</p>
+                    <h3 class="mt-3 text-[16px] font-semibold text-[#3e332a]">Tulis laporannya</h3>
+                    <p class="mt-2 max-w-[280px] text-[14px] leading-[1.75] text-[#6b655f]">Ceritakan kerusakannya secukupnya. Foto boleh, supaya lebih jelas.</p>
+                </div>
+                <div class="py-7 md:pl-8">
+                    <p class="font-display text-[28px] text-[#d9a79a]">3</p>
+                    <h3 class="mt-3 text-[16px] font-semibold text-[#3e332a]">Petugas menindaklanjuti</h3>
+                    <p class="mt-2 max-w-[280px] text-[14px] leading-[1.75] text-[#6b655f]">Sarpras memverifikasi dan memperbarui status sampai selesai.</p>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    {{-- Footer --}}
-    <footer class="mt-auto w-full bg-white">
-        <div class="mx-auto flex max-w-[1440px] flex-col justify-between gap-2 px-6 py-[24px] text-[12px] leading-[1.45] text-[#8b8278] sm:flex-row sm:items-center lg:px-[80px]">
-            <p>Sivens &nbsp;/&nbsp; Sistem Inventaris &amp; Pelaporan Kerusakan Sarpras Sekolah · {{ $settings->nama_sekolah }}</p>
-            <p>Dirawat bersama, untuk semua.</p>
+        {{-- Role access / CTA --}}
+        <section class="mx-auto max-w-[1180px] px-5 pb-14 sm:px-8 sm:pb-20">
+            <div class="grid gap-6 rounded-[24px] border border-[#ddd6c8] bg-[#f3eee3] p-6 sm:p-8 lg:grid-cols-12 lg:items-end lg:gap-10 lg:p-10">
+                <div class="lg:col-span-5">
+                    <p class="text-[13px] font-semibold tracking-[0.02em] text-[#7a7168]">Masuk sesuai peran</p>
+                    <h2 class="mt-3 font-display text-[32px] leading-[1.15] tracking-[-0.01em] text-[#3e332a] sm:text-[38px]">Setiap orang punya pintu masuknya sendiri.</h2>
+                    <p class="mt-4 max-w-[380px] text-[15px] leading-[1.8] text-[#6b655f]">Pelapor cukup fokus melapor. Sarpras fokus menangani. Admin fokus menjaga akun dan pengaturan.</p>
+                    @guest
+                        <a href="{{ route('login') }}" class="btn-primary mt-7">Masuk ke InspeksiKu</a>
+                    @else
+                        <a href="{{ route(auth()->user()->dashboardRouteName()) }}" class="btn-primary mt-7">Buka ruang kerja</a>
+                    @endguest
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-3 lg:col-span-7">
+                    <div class="rounded-[16px] bg-[#fffdfa] p-5">
+                        <p class="text-[12px] font-semibold text-[#6a7a63]">Siswa / Guru</p>
+                        <p class="mt-2 text-[14px] leading-[1.7] text-[#5f5851]">Lihat denah, cek aset, kirim laporan, dan pantau progresnya.</p>
+                    </div>
+                    <div class="rounded-[16px] bg-[#fffdfa] p-5">
+                        <p class="text-[12px] font-semibold text-[#8a6830]">Sarpras</p>
+                        <p class="mt-2 text-[14px] leading-[1.7] text-[#5f5851]">Kelola data aset, verifikasi laporan, dan perbarui kondisi ruangan.</p>
+                    </div>
+                    <div class="rounded-[16px] bg-[#fffdfa] p-5">
+                        <p class="text-[12px] font-semibold text-[#a65446]">Admin sistem</p>
+                        <p class="mt-2 text-[14px] leading-[1.7] text-[#5f5851]">Atur pengguna, peran, dan pengaturan dasar aplikasi.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-[#e6e0d3]">
+        <div class="mx-auto flex max-w-[1180px] flex-col gap-3 px-5 py-7 text-[13px] text-[#7a7168] sm:flex-row sm:items-end sm:justify-between sm:px-8">
+            <div>
+                <p class="font-display text-[18px] font-semibold text-[#3e332a]">InspeksiKu</p>
+                <p class="mt-1">Inventaris dan laporan sarpras untuk {{ $settings->nama_sekolah }}.</p>
+            </div>
+            <p>Tahun ajaran {{ $settings->tahun_ajaran }}</p>
         </div>
     </footer>
 </div>
 
 <script>
     function toggleBerandaSearch() {
-        document.getElementById('beranda-search-bar').classList.toggle('hidden');
+        const bar = document.getElementById('beranda-search-bar');
+        bar.classList.toggle('hidden');
+        if (!bar.classList.contains('hidden')) {
+            const input = bar.querySelector('input[name="q"]');
+            if (input) input.focus();
+        }
     }
 
     function toggleBerandaMenu() {
