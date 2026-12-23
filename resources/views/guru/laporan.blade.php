@@ -53,7 +53,7 @@
                         {{ $lap->kode_laporan }}
                     </a>
                     <a href="{{ route('pengguna.laporan', ['laporan_id' => $lap->id, 'status' => $statusFilter]) }}" class="col-span-4 text-[#3e332a]">
-                        {{ $lap->asset?->nama_asset  $lap->judul_laporan }}
+                        {{ $lap->asset?->nama_asset ?: $lap->judul_laporan }}
                     </a>
                     <span class="col-span-2 text-[#3e332a]">{{ $lap->ruangan?->nama_ruangan }}</span>
                     <span class="col-span-2 text-[#3e332a]">{{ $lap->tanggal_laporan->format('d M Y') }}</span>

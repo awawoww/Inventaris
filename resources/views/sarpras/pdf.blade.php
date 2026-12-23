@@ -37,7 +37,7 @@
                 @foreach ($laporans as $lap)
                     <tr class="border-b border-[#f0efe8]">
                         <td class="p-2.5 font-medium">{{ $lap->kode_laporan }}</td>
-                        <td class="p-2.5">{{ $lap->asset?->nama_asset  $lap->judul_laporan }}</td>
+                        <td class="p-2.5">{{ $lap->asset?->nama_asset ?: $lap->judul_laporan }}</td>
                         <td class="p-2.5">{{ $lap->ruangan?->nama_ruangan }}</td>
                         <td class="p-2.5">{{ $lap->user?->name }}</td>
                         <td class="p-2.5">{{ $lap->tingkatLabel() }}</td>

@@ -21,38 +21,7 @@ class SarprasDashboardController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $gedungs = Gedung::withCount('ruangans')->orderBy('kode_gedung')->get();
-        $ruangans = Ruangan::orderBy('kode_ruangan')->get();
-        $kategoris = Kategori::withSum('assets', 'jumlah')->orderBy('nama_kategori')->get();
-
-        $totalRuangan = max(1, $ruangans->count());
-        $baikCount = $ruangans->where('kondisi_ruangan', 'baik')->count();
-        $perbaikanCount = $ruangans->where('kondisi_ruangan', 'perbaikan')->count();
-        $rusakBeratCount = $ruangans->where('kondisi_ruangan', 'rusak_berat')->count();
-
-        $novStart = Carbon::create(2026, 11, 1)->startOfMonth();
-        $novEnd = Carbon::create(2026, 11, 30)->endOfMonth();
-        $novReports = LaporanKerusakan::whereBetween('tanggal_laporan', [$novStart, $novEnd])->get();
-
-        $trendMonths = collect([
-            ['label' => 'September', 'year' => 2026, 'month' => 9, 'highlight' => false],
-            ['label' => 'Oktober', 'year' => 2026, 'month' => 10, 'highlight' => false],
-            ['label' => 'November', 'year' => 2026, 'month' => 11, 'highlight' => true],
-        ])->map(function (array $item): array {
-            $count = LaporanKerusakan::whereYear('tanggal_laporan', $item['year'])
-                ->whereMonth('tanggal_laporan', $item['month'])
-                ->count();
-
-            return [
-                'label' => $item['label'],
-                'count' => $count,
-                'highlight' => $item['highlight'],
-            ];
-        });
-
-        $maxTrend = max(1, (int) $trendMonths->max('count'));
-
-        $pendingLaporans = LaporanKerusakan::with(['user', 'ruangan', 'asset'])
+        $pendingLaporans = LaporanKerusakan::with(['ruangan', 'asset'])
             ->whereIn('status_perbaikan', ['menunggu', 'diproses'])
             ->orderByDesc('tanggal_laporan')
             ->limit(4)
@@ -60,33 +29,39 @@ class SarprasDashboardController extends Controller
 
         return view('sarpras.dashboard', [
             'user' => $user,
-            'gedungs' => $gedungs,
-            'kategoris' => $kategoris,
-            'trendMonths' => $trendMonths,
-            'maxTrend' => $maxTrend,
             'pendingLaporans' => $pendingLaporans,
             'stats' => [
                 'total_aset' => (int) Asset::sum('jumlah'),
-                'aset_baik' => (int) Asset::where('kondisi_asset', 'baik')->sum('jumlah'),
-                'total_ruangan' => $ruangans->count(),
-                'total_gedung' => $gedungs->count(),
-                'laporan_bulan_ini' => $novReports->count(),
-                'laporan_selesai_bulan_ini' => $novReports->where('status_perbaikan', 'selesai')->count(),
-                'laporan_diproses_bulan_ini' => $novReports->where('status_perbaikan', 'diproses')->count(),
-                'laporan_menunggu_bulan_ini' => $novReports->where('status_perbaikan', 'menunggu')->count(),
+                'total_ruangan' => Ruangan::count(),
+                'laporan_bulan_ini' => LaporanKerusakan::whereMonth('tanggal_laporan', now()->month)->whereYear('tanggal_laporan', now()->year)->count(),
                 'menunggu_verifikasi' => LaporanKerusakan::where('status_verifikasi', 'menunggu')
                     ->where('status_perbaikan', '!=', 'dibatalkan')
                     ->count(),
             ],
-            'kondisiStats' => [
-                'baik' => $baikCount,
-                'perbaikan' => $perbaikanCount,
-                'rusak_berat' => $rusakBeratCount,
-                'baik_pct' => (int) round(($baikCount / $totalRuangan) * 100),
-                'perbaikan_pct' => (int) round(($perbaikanCount / $totalRuangan) * 100),
-                'rusak_berat_pct' => (int) round(($rusakBeratCount / $totalRuangan) * 100),
-            ],
         ]);
+    }
+
+    public function notifikasi(Request $request): View
+    {
+        $user = $request->user();
+        $notifikasis = Notifikasi::where('user_id', $user->id)
+            ->orderByDesc('tanggal')
+            ->paginate(12);
+
+        return view('sarpras.notifikasi', [
+            'user' => $user,
+            'notifikasis' => $notifikasis,
+            'unreadCount' => Notifikasi::where('user_id', $user->id)->where('is_read', false)->count(),
+        ]);
+    }
+
+    public function markNotificationsRead(Request $request): RedirectResponse
+    {
+        Notifikasi::where('user_id', $request->user()->id)
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        return back()->with('success', 'Semua notifikasi ditandai sudah dibaca.');
     }
 
     public function ruangan(Request $request): View

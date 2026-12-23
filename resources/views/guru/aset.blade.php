@@ -79,7 +79,7 @@
             @endforelse
 
             <div class="flex flex-wrap items-center justify-between gap-2 p-[12px] text-[11px] text-[#7a7168]">
-                <span>Menampilkan {{ $assets->firstItem()  0 }}–{{ $assets->lastItem()  0 }} dari {{ $assets->total() }} aset</span>
+                <span>Menampilkan {{ $assets->firstItem() ?? 0 }}–{{ $assets->lastItem() ?? 0 }} dari {{ $assets->total() }} aset</span>
                 <div>{{ $assets->links() }}</div>
             </div>
         </div>

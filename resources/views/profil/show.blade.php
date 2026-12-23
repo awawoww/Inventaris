@@ -29,7 +29,7 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-[#7a7168]">NIS / NIP</span>
-                    <span class="font-medium text-[#3e332a]">{{ $user->identity_number  '-' }}</span>
+                    <span class="font-medium text-[#3e332a]">{{ $user->identity_number ?: '-' }}</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-[#7a7168]">Email</span>

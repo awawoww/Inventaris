@@ -90,7 +90,7 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 p-[4px] text-[11px] text-[#7a7168]">
-                <span>{{ $users->firstItem()  0 }}–{{ $users->lastItem()  0 }} dari {{ $users->total() }} pengguna</span>
+                <span>{{ $users->firstItem() ?? 0 }}–{{ $users->lastItem() ?? 0 }} dari {{ $users->total() }} pengguna</span>
                 <div>{{ $users->links() }}</div>
             </div>
         </div>
@@ -149,6 +149,7 @@
                 <div class="flex flex-wrap items-center gap-3 border-t border-[#f8f8f2] pt-3">
                     <form method="POST" action="{{ route('admin.users.reset-password', $selectedUser) }}">
                         @csrf
+                        @method('PATCH')
                         <button type="submit" class="cursor-pointer text-[12px] font-semibold text-[#3e332a] hover:underline">
                             Atur ulang password
                         </button>

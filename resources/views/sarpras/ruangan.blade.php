@@ -151,7 +151,7 @@
                         <span class="col-span-2 font-medium text-[#3e332a]">{{ $room->kode_ruangan }}</span>
                         <span class="col-span-3 text-[#3e332a]">{{ $room->nama_ruangan }}</span>
                         <span class="col-span-2 text-[#7a7168]">{{ $room->gedung?->nama_gedung }} · Lt.{{ $room->lantai }}</span>
-                        <span class="col-span-2 text-[#7a7168]">{{ $room->penanggung_jawab  '-' }}</span>
+                        <span class="col-span-2 text-[#7a7168]">{{ $room->penanggung_jawab ?: '-' }}</span>
                         <span class="col-span-1 text-[#3e332a]">{{ $room->assets_count }}</span>
                         <div class="col-span-2 flex items-center justify-between gap-2">
                             <span class="rounded-[5px] px-[8px] py-[4px] text-[11px] font-medium {{ $room->kondisi_ruangan === 'baik' ? 'bg-[#eef3ea] text-[#5f7f5f]' : ($room->kondisi_ruangan === 'perbaikan' ? 'bg-[#faf3df] text-[#8a6830]' : 'bg-[#fbf1ee] text-[#a65446]') }}">
