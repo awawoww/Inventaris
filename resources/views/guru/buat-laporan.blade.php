@@ -47,7 +47,7 @@
                     <div class="flex flex-col gap-[7px]">
                         <label for="report-asset" class="text-[12px] font-medium text-[#3e332a]">Aset di ruangan ini</label>
                         <select id="report-asset" name="asset_id" class="rounded-[7px] border border-[#e6e0d3] bg-[#f6f4ee] p-[12px] text-[13px] text-[#3e332a] focus:border-[#8fa07a] focus:bg-white focus:outline-none">
-                            @foreach ($selectedRuangan?->assets  [] as $asset)
+                            @foreach ($selectedRuangan?->assets ?? [] as $asset)
                                 <option value="{{ $asset->id }}" @selected((int) old('asset_id', $selectedAssetId) === $asset->id)>
                                     {{ $asset->nama_asset }} · {{ $asset->kode_asset }}
                                 </option>

@@ -30,7 +30,7 @@
 
     <aside id="workspace-sidebar" class="no-print fixed inset-y-0 left-0 z-40 flex w-[260px] shrink-0 -translate-x-full flex-col overflow-y-auto border-r border-[#e6e0d3] bg-[#fbf9f4] px-5 py-6 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0">
         <div class="flex items-center justify-between">
-            <a href="{{ route('beranda') }}" class="flex items-center gap-3">
+            <a href="{{ route($authUser->dashboardRouteName()) }}" class="flex items-center gap-3">
                 <span class="flex size-9 items-center justify-center rounded-[10px] bg-[#5f7f5f] text-[15px] font-bold text-[#f7f6f1]">S</span>
                 <div class="flex flex-col leading-none">
                     <span class="font-display text-[23px] font-semibold tracking-[-0.01em] text-[#3e332a]">InspeksiKu</span>
@@ -51,7 +51,7 @@
             @if ($authUser->isPelapor())
                 <p class="mb-2 px-3 text-[11px] font-semibold tracking-[0.03em] text-[#8a8279]">Ruang kerja</p>
                 <a href="{{ route('pengguna.dashboard') }}" class="{{ $navLinkClass(request()->routeIs('pengguna.dashboard')) }}">
-                    <span class="flex items-center gap-3"><img src="{{ asset('images/inspeksiku/icon-grid.svg') }}" alt="" class="size-[18px] opacity-80"><span>Ringkasan</span></span>
+                    <span class="flex items-center gap-3"><img src="{{ asset('images/inspeksiku/icon-grid.svg') }}" alt="" class="size-[18px] opacity-80"><span>Beranda</span></span>
                 </a>
                 <a href="{{ route('pengguna.denah') }}" class="{{ $navLinkClass(request()->routeIs('pengguna.denah')) }}">
                     <span class="flex items-center gap-3"><img src="{{ asset('images/inspeksiku/icon-nav-map.svg') }}" alt="" class="size-[18px] opacity-80"><span>Denah ruangan</span></span>
@@ -65,16 +65,10 @@
                 <a href="{{ route('pengguna.laporan') }}" class="{{ $navLinkClass(request()->routeIs('pengguna.laporan')) }}">
                     <span class="flex items-center gap-3"><img src="{{ asset('images/inspeksiku/icon-list.svg') }}" alt="" class="size-[18px] opacity-80"><span>Laporan saya</span></span>
                 </a>
-                <a href="{{ route('pengguna.notifikasi') }}" class="{{ $navLinkClass(request()->routeIs('pengguna.notifikasi')) }}">
-                    <span class="flex items-center gap-3"><img src="{{ asset('images/inspeksiku/icon-bell.svg') }}" alt="" class="size-[18px] opacity-80"><span>Notifikasi</span></span>
-                    @if ($unreadCount > 0)
-                        <span class="rounded-full bg-[#efe3a8] px-2 py-0.5 text-[10px] font-bold text-[#6f5a1e]">{{ $unreadCount }}</span>
-                    @endif
-                </a>
             @elseif ($authUser->isSarpras())
                 <p class="mb-2 px-3 text-[11px] font-semibold tracking-[0.03em] text-[#8a8279]">Ruang kerja</p>
                 <a href="{{ route('sarpras.dashboard') }}" class="{{ $navLinkClass(request()->routeIs('sarpras.dashboard')) }}">
-                    <span class="flex items-center gap-3"><img src="{{ asset('images/inspeksiku/icon-grid.svg') }}" alt="" class="size-[18px] opacity-80"><span>Ringkasan</span></span>
+                    <span class="flex items-center gap-3"><img src="{{ asset('images/inspeksiku/icon-grid.svg') }}" alt="" class="size-[18px] opacity-80"><span>Beranda</span></span>
                 </a>
                 <a href="{{ route('sarpras.ruangan') }}" class="{{ $navLinkClass(request()->routeIs('sarpras.ruangan')) }}">
                     <span class="flex items-center gap-3"><img src="{{ asset('images/inspeksiku/icon-nav-map.svg') }}" alt="" class="size-[18px] opacity-80"><span>Gedung & ruangan</span></span>
@@ -91,7 +85,7 @@
             @elseif ($authUser->isAdminSistem())
                 <p class="mb-2 px-3 text-[11px] font-semibold tracking-[0.03em] text-[#8a8279]">Ruang kerja</p>
                 <a href="{{ route('admin.dashboard') }}" class="{{ $navLinkClass(request()->routeIs('admin.dashboard')) }}">
-                    <span class="flex items-center gap-3"><img src="{{ asset('images/inspeksiku/icon-grid.svg') }}" alt="" class="size-[18px] opacity-80"><span>Ringkasan</span></span>
+                    <span class="flex items-center gap-3"><img src="{{ asset('images/inspeksiku/icon-grid.svg') }}" alt="" class="size-[18px] opacity-80"><span>Beranda</span></span>
                 </a>
                 <a href="{{ route('admin.pengguna') }}" class="{{ $navLinkClass(request()->routeIs('admin.pengguna')) }}">
                     <span class="flex items-center gap-3"><img src="{{ asset('images/inspeksiku/icon-user.svg') }}" alt="" class="size-[18px] opacity-80"><span>Pengguna</span></span>
@@ -129,7 +123,7 @@
                 <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari..." class="w-44 bg-transparent text-[13px] text-[#3e332a] placeholder:text-[#9a9288] focus:outline-none lg:w-56">
             </form>
 
-            <a href="{{ $authUser->isPelapor() ? route('pengguna.notifikasi') : ($authUser->isSarpras() ? route('sarpras.laporan') : route('admin.pengaturan')) }}" class="relative inline-flex size-10 items-center justify-center rounded-full border border-[#ddd6c8] bg-[#fffdfa] text-[#5a5048] hover:bg-[#f3eee3]" title="Notifikasi">
+            <a href="{{ $authUser->isPelapor() ? route('pengguna.notifikasi') : ($authUser->isSarpras() ? route('sarpras.notifikasi') : route('admin.notifikasi')) }}" class="relative inline-flex size-10 items-center justify-center rounded-full border border-[#ddd6c8] bg-[#fffdfa] text-[#5a5048] hover:bg-[#f3eee3]" title="Notifikasi">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 4a4 4 0 0 0-4 4v2.5c0 .8-.3 1.5-.8 2L6 14h12l-1.2-1.5c-.5-.5-.8-1.2-.8-2V8a4 4 0 0 0-4-4Z"/><path d="M9 17a3 3 0 0 0 6 0"/></svg>
                 @if ($unreadCount > 0)
                     <span class="absolute -right-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-[#d9775a] px-1 text-[9px] font-bold text-white">{{ $unreadCount }}</span>

@@ -26,7 +26,7 @@
                 @foreach ($kategoris as $kat)
                     <div class="flex justify-between py-1 text-[12px]">
                         <span>{{ $kat->nama_kategori }}</span>
-                        <span class="text-[#7a7168]">{{ (int) ($kat->assets_sum_jumlah  0) }} unit</span>
+                        <span class="text-[#7a7168]">{{ (int) ($kat->assets_sum_jumlah ?? 0) }} unit</span>
                     </div>
                 @endforeach
             </div>
@@ -120,7 +120,7 @@
                 @endforeach
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-3 text-[11px] text-[#7a7168]">
-                    <span>Menampilkan {{ $assets->firstItem()  0 }}–{{ $assets->lastItem()  0 }} dari {{ $assets->total() }} aset</span>
+                    <span>Menampilkan {{ $assets->firstItem() ?? 0 }}–{{ $assets->lastItem() ?? 0 }} dari {{ $assets->total() }} aset</span>
                     <div>{{ $assets->links() }}</div>
                 </div>
             </div>

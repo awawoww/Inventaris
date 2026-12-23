@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AktivitasLog;
 use App\Models\GuruProfile;
+use App\Models\Notifikasi;
 use App\Models\PengaturanSistem;
 use App\Models\SarprasProfile;
 use App\Models\SiswaProfile;
@@ -22,18 +23,36 @@ class AdminSistemController extends Controller
 
         return view('admin.dashboard', [
             'user' => $authUser,
-            'settings' => PengaturanSistem::current(),
-            'aktivitas' => AktivitasLog::with('user')->latest()->limit(5)->get(),
             'recentUsers' => User::latest()->limit(5)->get(),
             'stats' => [
                 'total' => User::count(),
                 'aktif' => User::where('status', 'aktif')->count(),
                 'nonaktif' => User::where('status', 'nonaktif')->count(),
-                'siswa' => User::where('role', 'siswa')->count(),
-                'guru' => User::where('role', 'guru')->count(),
-                'sarpras' => User::where('role', 'sarpras')->count(),
             ],
         ]);
+    }
+
+    public function notifikasi(Request $request): View
+    {
+        $user = $request->user();
+        $notifikasis = Notifikasi::where('user_id', $user->id)
+            ->orderByDesc('tanggal')
+            ->paginate(12);
+
+        return view('admin.notifikasi', [
+            'user' => $user,
+            'notifikasis' => $notifikasis,
+            'unreadCount' => Notifikasi::where('user_id', $user->id)->where('is_read', false)->count(),
+        ]);
+    }
+
+    public function markNotificationsRead(Request $request): RedirectResponse
+    {
+        Notifikasi::where('user_id', $request->user()->id)
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        return back()->with('success', 'Semua notifikasi ditandai sudah dibaca.');
     }
 
     public function pengguna(Request $request): View

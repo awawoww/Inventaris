@@ -44,7 +44,7 @@
 
         <div class="flex flex-col gap-[14px] rounded-[10px] border border-[#e6e0d3] bg-white p-[28px] text-[#3e332a]">
             <p class="text-[11px] font-bold tracking-wider">INSPEKSIKU &nbsp;/&nbsp; PRATINJAU REKAP LAPORAN KERUSAKAN</p>
-            <p class="text-[22px] font-medium">{{ $bulan === 'semua' ? 'Semua Periode' : $bulan }} · {{ $gedungs->firstWhere('id', $gedungId)?->nama_gedung  'Semua gedung' }}</p>
+            <p class="text-[22px] font-medium">{{ $bulan === 'semua' ? 'Semua Periode' : $bulan }} · {{ $gedungs->firstWhere('id', $gedungId)?->nama_gedung ?: 'Semua gedung' }}</p>
             <p class="text-[13px]">{{ $laporans->count() }} laporan &nbsp;•&nbsp; {{ $totalAset }} aset &nbsp;•&nbsp; {{ $totalRuangan }} ruangan</p>
 
             <div class="overflow-x-auto text-[12px]">
@@ -62,7 +62,7 @@
                         @forelse ($laporans as $lap)
                             <tr class="border-b border-[#f8f8f2]">
                                 <td class="py-2 pr-4 font-medium">{{ $lap->kode_laporan }}</td>
-                                <td class="py-2 pr-4">{{ $lap->asset?->nama_asset  $lap->judul_laporan }}</td>
+                                <td class="py-2 pr-4">{{ $lap->asset?->nama_asset ?: $lap->judul_laporan }}</td>
                                 <td class="py-2 pr-4">{{ $lap->ruangan?->nama_ruangan }}</td>
                                 <td class="py-2 pr-4">{{ $lap->user?->name }}</td>
                                 <td class="py-2">{{ $lap->statusLabel() }}</td>

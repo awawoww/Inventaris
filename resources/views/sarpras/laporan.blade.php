@@ -22,7 +22,7 @@
                 <option value="diproses" @selected($statusFilter === 'diproses')>Diproses</option>
                 <option value="selesai" @selected($statusFilter === 'selesai')>Selesai</option>
             </select>
-            <select name="bulan" onchange="this.form.submit()" class="cursor-pointer rounded-[7px] border border-[#e6e0d3] bg-white px-[12px] py-[10px] text-[13px] font-semibold text-[#faf8f2]">
+            <select name="bulan" onchange="this.form.submit()" class="cursor-pointer rounded-[7px] border border-[#e6e0d3] bg-white px-[12px] py-[10px] text-[13px] font-medium text-[#3e332a]">
                 <option value="2026-11" @selected($bulan === '2026-11')>November 2026</option>
                 <option value="2026-10" @selected($bulan === '2026-10')>Oktober 2026</option>
                 <option value="2026-09" @selected($bulan === '2026-09')>September 2026</option>
@@ -59,7 +59,7 @@
                         class="grid grid-cols-12 items-center gap-[10px] border-b border-[#f8f8f2] p-[12px] text-[12px] last:border-0 hover:bg-[#fcfaf6] {{ $isActive ? 'bg-[#fcfaf6]' : '' }}"
                     >
                         <span class="col-span-3 font-medium text-[#3e332a]">{{ $lap->kode_laporan }}</span>
-                        <span class="col-span-3 text-[#3e332a]">{{ $lap->asset?->nama_asset  $lap->judul_laporan }}</span>
+                        <span class="col-span-3 text-[#3e332a]">{{ $lap->asset?->nama_asset ?: $lap->judul_laporan }}</span>
                         <span class="col-span-2 text-[#7a7168]">{{ $lap->ruangan?->nama_ruangan }}</span>
                         <span class="col-span-2">
                             <span class="inline-block rounded-[5px] px-[8px] py-[4px] text-[11px] font-medium {{ $badgeClass }}">
@@ -88,11 +88,11 @@
                 </div>
 
                 <div class="flex flex-col gap-[5px] rounded-[7px] bg-[#f6f4ee] p-[14px]">
-                    <p class="text-[14px] font-semibold text-[#faf8f2]">{{ $selectedLaporan->judul_laporan }}</p>
+                    <p class="text-[14px] font-semibold text-[#3e332a]">{{ $selectedLaporan->judul_laporan }}</p>
                     <p class="text-[11px] text-[#7a7168]">
                         {{ $selectedLaporan->user?->name }} · {{ $selectedLaporan->user?->roleLabel() }} · {{ $selectedLaporan->ruangan?->nama_ruangan }} · {{ $selectedLaporan->tanggal_laporan->format('d M Y') }}
                     </p>
-                    <p class="text-[12px] text-[#7a7168]">{{ $selectedLaporan->deskripsi }}</p>
+                    <p class="text-[12px] text-[#5a5048]">{{ $selectedLaporan->deskripsi }}</p>
                     @if ($selectedLaporan->foto_bukti)
                         <a href="{{ asset('storage/'.$selectedLaporan->foto_bukti) }}" target="_blank" class="mt-1 text-[11px] font-bold text-[#5f7f5f] underline">Lihat foto/video bukti ↗</a>
                     @endif

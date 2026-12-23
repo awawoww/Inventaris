@@ -19,6 +19,13 @@ use Illuminate\View\View;
 
 class PenggunaDashboardController extends Controller
 {
+    private function pelaporViewPrefix(): string
+    {
+        $role = auth()->user()?->role;
+
+        return $role === 'guru' ? 'guru' : 'siswa';
+    }
+
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -41,7 +48,7 @@ class PenggunaDashboardController extends Controller
 
         $ruangans = Ruangan::with('gedung')->orderBy('kode_ruangan')->get();
 
-        return view('pengguna.dashboard', [
+        return view($this->pelaporViewPrefix().'.dashboard', [
             'user' => $user,
             'stats' => [
                 'total_ruangan' => $ruangans->count(),
@@ -90,13 +97,12 @@ class PenggunaDashboardController extends Controller
             });
         }
 
-        $ruangansMap = $ruanganQuery->orderBy('baris_posisi')->orderBy('urutan')->get();
+        $ruangans = $ruanganQuery->withCount('assets')->orderBy('kode_ruangan')->get();
         $allRuangans = Ruangan::with(['gedung', 'assets.kategori'])->orderBy('kode_ruangan')->get();
 
         $selectedRuanganId = $request->integer('ruangan_id');
         $selectedRuangan = $allRuangans->firstWhere('id', $selectedRuanganId)
-            ?? $ruangansMap->firstWhere('kode_ruangan', 'A.102')
-            ?? $ruangansMap->first()
+            ?? $ruangans->first()
             ?? $allRuangans->first();
 
         $monthParam = (string) $request->query('bulan', '2026-11');
@@ -111,14 +117,13 @@ class PenggunaDashboardController extends Controller
             ->orderBy('tanggal')
             ->get();
 
-        return view('pengguna.denah', [
+        return view($this->pelaporViewPrefix().'.denah', [
             'gedungs' => $gedungs,
             'selectedGedungId' => $selectedGedungId,
             'selectedLantai' => $selectedLantai,
             'selectedKondisi' => $selectedKondisi,
             'search' => $search,
-            'ruangansUtara' => $ruangansMap->where('baris_posisi', 'utara')->values(),
-            'ruangansSelatan' => $ruangansMap->where('baris_posisi', 'selatan')->values(),
+            'ruangans' => $ruangans,
             'selectedRuangan' => $selectedRuangan,
             'calendarMonth' => $calendarMonth,
             'jadwals' => $jadwals,
@@ -147,7 +152,7 @@ class PenggunaDashboardController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('pengguna.aset', [
+        return view($this->pelaporViewPrefix().'.aset', [
             'assets' => $assets,
             'ruangans' => Ruangan::with('gedung')->orderBy('kode_ruangan')->get(),
             'kategoris' => Kategori::orderBy('nama_kategori')->get(),
@@ -174,7 +179,7 @@ class PenggunaDashboardController extends Controller
             ])->values(),
         ]);
 
-        return view('pengguna.buat-laporan', [
+        return view($this->pelaporViewPrefix().'.buat-laporan', [
             'allRuangans' => $allRuangans,
             'selectedRuangan' => $selectedRuangan,
             'selectedAssetId' => $selectedAssetId,
@@ -204,7 +209,7 @@ class PenggunaDashboardController extends Controller
         $selectedLaporanId = $request->integer('laporan_id');
         $selectedLaporan = $myLaporans->firstWhere('id', $selectedLaporanId) ?? $myLaporans->first();
 
-        return view('pengguna.laporan', [
+        return view($this->pelaporViewPrefix().'.laporan', [
             'myLaporans' => $myLaporans,
             'selectedLaporan' => $selectedLaporan,
             'search' => $search,
@@ -220,7 +225,7 @@ class PenggunaDashboardController extends Controller
             ->orderByDesc('tanggal')
             ->paginate(10);
 
-        return view('pengguna.notifikasi', [
+        return view($this->pelaporViewPrefix().'.notifikasi', [
             'user' => $user,
             'notifikasis' => $notifikasis,
             'unreadCount' => Notifikasi::where('user_id', $user->id)->where('is_read', false)->count(),

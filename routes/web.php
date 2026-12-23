@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 
 Route::middleware('guest')->group(function (): void {
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::get('/login', function () {
+        return redirect()->route('beranda', ['login' => 1]);
+    })->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
 });
 
@@ -43,6 +45,7 @@ Route::middleware(['auth', 'role:sarpras'])->prefix('sarpras')->name('sarpras.')
     Route::get('/ruangan', [SarprasDashboardController::class, 'ruangan'])->name('ruangan');
     Route::get('/aset', [SarprasDashboardController::class, 'aset'])->name('aset');
     Route::get('/laporan', [SarprasDashboardController::class, 'laporan'])->name('laporan');
+    Route::get('/notifikasi', [SarprasDashboardController::class, 'notifikasi'])->name('notifikasi');
     Route::get('/cetak-pdf', [SarprasDashboardController::class, 'cetakPdf'])->name('cetak-pdf');
     Route::get('/laporan-pdf', [SarprasDashboardController::class, 'exportPdf'])->name('laporan.pdf');
 
@@ -58,17 +61,21 @@ Route::middleware(['auth', 'role:sarpras'])->prefix('sarpras')->name('sarpras.')
     Route::post('/aset', [SarprasDashboardController::class, 'storeAsset'])->name('aset.store');
     Route::put('/aset/{asset}', [SarprasDashboardController::class, 'updateAsset'])->name('aset.update');
     Route::delete('/aset/{asset}', [SarprasDashboardController::class, 'destroyAsset'])->name('aset.destroy');
+    Route::post('/notifikasi/baca', [SarprasDashboardController::class, 'markNotificationsRead'])->name('notifikasi.read');
 });
 
 Route::middleware(['auth', 'role:admin_sistem'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', [AdminSistemController::class, 'index'])->name('dashboard');
     Route::get('/pengguna', [AdminSistemController::class, 'pengguna'])->name('pengguna');
+    Route::get('/notifikasi', [AdminSistemController::class, 'notifikasi'])->name('notifikasi');
     Route::get('/pengaturan', [AdminSistemController::class, 'pengaturan'])->name('pengaturan');
 
     Route::post('/pengguna', [AdminSistemController::class, 'storeUser'])->name('users.store');
+    Route::post('/pengguna/import', [AdminSistemController::class, 'importUsers'])->name('users.import');
     Route::put('/pengguna/{user}', [AdminSistemController::class, 'updateUser'])->name('users.update');
-    Route::post('/pengguna/{user}/reset-password', [AdminSistemController::class, 'resetPassword'])->name('users.reset-password');
+    Route::patch('/pengguna/{user}/toggle', [AdminSistemController::class, 'toggleUserStatus'])->name('users.toggle');
+    Route::patch('/pengguna/{user}/reset-password', [AdminSistemController::class, 'resetPassword'])->name('users.reset-password');
     Route::delete('/pengguna/{user}', [AdminSistemController::class, 'destroyUser'])->name('users.destroy');
-    Route::post('/pengguna/impor', [AdminSistemController::class, 'importUsers'])->name('users.import');
     Route::put('/pengaturan', [AdminSistemController::class, 'updateSettings'])->name('settings.update');
+    Route::post('/notifikasi/baca', [AdminSistemController::class, 'markNotificationsRead'])->name('notifikasi.read');
 });
